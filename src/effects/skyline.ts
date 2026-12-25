@@ -1,8 +1,10 @@
 import { play, prefersStillness } from './motion';
 
-const CELL_WIDTH = 14;
-const CELL_HEIGHT = 22;
-const FONT_SIZE = 22;
+const CELL_WIDTH = 8;
+const CELL_HEIGHT = 13;
+const FONT_SIZE = 11;
+/** How many rows loose letters reach on either side of the edge. */
+const REACH = 10;
 
 /** Repeatable "random" number from 0 to 1, so every redraw looks the same. */
 function hash(a: number, b: number): number {
@@ -15,12 +17,23 @@ function hash(a: number, b: number): number {
  * climbing from the bottom and stopping at a torn, skyline-like edge.
  * Colours and font come from the design tokens.
  */
-export async function skyline(canvas: HTMLCanvasElement, words: string): Promise<void> {
+export async function skyline(
+  canvas: HTMLCanvasElement,
+  words: string,
+  duration: number,
+): Promise<void> {
   const context = canvas.getContext('2d');
   if (!context) return;
 
   const style = getComputedStyle(canvas);
   const token = (name: string) => style.getPropertyValue(name).trim();
+  const colours = {
+    dark: token('--dark'),
+    textOnLight: token('--text-on-light'),
+    textOnDark: token('--text-on-dark'),
+    faint: token('--faint-on-dark'),
+    accent: token('--accent'),
+  };
   const font = `${FONT_SIZE}px ${token('--font-label')}`;
   // If the font can't load, the canvas still draws with the fallback.
   await document.fonts.load(font).catch(() => undefined);
@@ -44,9 +57,9 @@ export async function skyline(canvas: HTMLCanvasElement, words: string): Promise
       const block = Math.floor(x / 3);
       const roofline =
         rows * 0.56 +
-        Math.sin(x * 0.13 + 1) * 1.6 +
-        Math.sin(x * 0.047) * 2 +
-        (hash(block, 9) - 0.5) * 3.4;
+        Math.sin(x * 0.075 + 1) * 2.7 +
+        Math.sin(x * 0.027) * 3.4 +
+        (hash(block, 9) - 0.5) * 5.5;
       // Columns climb at different speeds and all arrive by the end.
       const speed = 1 + hash(block, 4) * 0.8;
       const edge = roofline * Math.min(1, progress * speed);
@@ -58,13 +71,13 @@ export async function skyline(canvas: HTMLCanvasElement, words: string): Promise
 
         let filled = distance < 0;
         // A few cells flip early or late, which tears the edge.
-        if (Math.abs(distance) < 2.4 && cluster < 0.22) filled = !filled;
+        if (Math.abs(distance) < 3.6 && cluster < 0.22) filled = !filled;
 
         const left = x * CELL_WIDTH;
-        const top = height - (row + 1) * CELL_HEIGHT;
+        const top = Math.ceil(height) - (row + 1) * CELL_HEIGHT; // whole pixels keep letters sharp
         if (top < 0) continue; // no half-cut letters along the top
         if (filled) {
-          context.fillStyle = token('--dark');
+          context.fillStyle = colours.dark;
           context.fillRect(left, top, CELL_WIDTH + 0.5, CELL_HEIGHT + 0.5);
         }
 
@@ -74,13 +87,13 @@ export async function skyline(canvas: HTMLCanvasElement, words: string): Promise
         // Letters light up near the edge, and stay faint deeper in the dark.
         const lit =
           distance < 0
-            ? distance > -6 && cluster + grain * 0.25 < 0.75 * (1 + distance / 6)
-            : cluster * 0.7 + grain * 0.4 < 0.7 * (1 - distance / 6);
+            ? distance > -REACH && cluster + grain * 0.25 < 0.75 * (1 + distance / REACH)
+            : cluster * 0.7 + grain * 0.4 < 0.7 * (1 - distance / REACH);
         if ((!lit && !filled) || progress === 0) continue;
 
-        if (!filled) context.fillStyle = token('--text-on-light');
-        else if (!lit) context.fillStyle = token('--faint-on-dark');
-        else context.fillStyle = token(grain < 0.03 ? '--accent' : '--text-on-dark');
+        if (!filled) context.fillStyle = colours.textOnLight;
+        else if (!lit) context.fillStyle = colours.faint;
+        else context.fillStyle = grain < 0.03 ? colours.accent : colours.textOnDark;
         context.fillText(character, left + CELL_WIDTH / 2, top + CELL_HEIGHT / 2);
       }
     }
@@ -89,9 +102,9 @@ export async function skyline(canvas: HTMLCanvasElement, words: string): Promise
   new ResizeObserver(draw).observe(canvas);
 
   if (progress < 1) {
-    await play(1100, (next) => {
+    await play(duration, (next) => {
       progress = next;
       draw();
-    }, 50);
+    }, 80);
   }
 }
