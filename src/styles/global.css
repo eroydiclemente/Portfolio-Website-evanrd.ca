@@ -1,0 +1,38 @@
+@import '@fontsource/departure-mono';
+@import '@fontsource-variable/geist';
+@import '@fontsource/redaction-50';
+@import './tokens.css';
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body,
+h1,
+p {
+  margin: 0;
+}
+
+html {
+  background: var(--light);
+  color: var(--text-on-light);
+  font-family: var(--font-body);
+  font-size: 100%;
+  line-height: 1.5;
+}
+
+a {
+  color: inherit;
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 4px;
+}
+
+::selection {
+  background: var(--accent);
+  color: var(--dark);
+}

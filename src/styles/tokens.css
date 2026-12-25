@@ -1,0 +1,46 @@
+/* Every colour, font and size lives here. */
+:root {
+  --light: #eeede9;
+  --dark: #171717;
+  --text-on-light: #1f1f1e;
+  --text-on-dark: #eeede9;
+  --faint-on-dark: #1f1f1e; /* the words covering dark backgrounds */
+  --accent: #ff4f00; /* tiny details only, never text on light */
+
+  --font-label: 'Departure Mono', ui-monospace, monospace;
+  --font-body: 'Geist Variable', system-ui, sans-serif;
+  --font-accent: 'Redaction 50', Georgia, serif;
+
+  /* Departure Mono is a pixel font, sharpest at multiples of 11px. */
+  --size-title: 22px;
+  --size-label: 22px;
+  --size-body: 1.125rem;
+
+  --gutter: 24px;
+}
+
+@media (min-width: 360px) {
+  :root {
+    --size-title: 33px;
+  }
+}
+
+@media (min-width: 640px) {
+  :root {
+    --size-title: 55px;
+    --gutter: 40px;
+  }
+}
+
+@media (min-width: 1024px) {
+  :root {
+    --size-title: 99px;
+    --gutter: 64px;
+  }
+}
+
+@media (min-width: 1440px) {
+  :root {
+    --size-title: 132px;
+  }
+}

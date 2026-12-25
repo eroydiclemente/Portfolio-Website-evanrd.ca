@@ -1,0 +1,18 @@
+# build output
+dist/
+.astro/
+
+# dependencies
+node_modules/
+
+# logs
+npm-debug.log*
+
+# secrets: hosting details belong in GitHub secrets, never here
+.env
+.env.*
+
+# editor and OS
+.DS_Store
+.idea/
+.vscode/
