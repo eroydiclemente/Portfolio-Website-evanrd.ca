@@ -4,9 +4,9 @@
 
 Things scramble, flip or type in. They never fade, slide or bounce.
 
-- Each effect is fast and plays once.
+- Each effect plays once, slowly enough to watch.
 - Only headings and short labels scramble. Paragraphs are simply there, ready to read.
-- One big thing moves at a time.
+- When a page opens, its effects start together and finish one after another.
 - With reduced motion turned on, the finished state shows immediately.
 - Real text stays in the HTML, so the page reads correctly without JavaScript and with a screen reader.
 

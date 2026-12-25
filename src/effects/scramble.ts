@@ -33,7 +33,7 @@ export async function scramble(el: HTMLElement, duration = 500): Promise<void> {
       node.data =
         text.slice(0, locked) + text.slice(locked).replace(/\S/g, noise);
     }
-  });
+  }, 80);
 
   if (!hadLabel) el.removeAttribute('aria-label');
   running.delete(el);

@@ -37,10 +37,10 @@ const words =
   const status = document.querySelector<HTMLElement>('[data-type-in]');
   const field = document.querySelector<HTMLCanvasElement>('[data-skyline]');
 
-  // One thing moves at a time: the name, then the line, then the skyline.
-  const named = title ? scramble(title, 600) : Promise.resolve();
-  if (status) await typeIn(status, named);
-  if (field) await skyline(field, field.dataset.skyline ?? '');
+  // All three start together. The line finishes first, then the name, then the skyline.
+  if (title) void scramble(title, 3000);
+  if (status) void typeIn(status);
+  if (field) void skyline(field, field.dataset.skyline ?? '', 5000);
 </script>
 
 <style>
