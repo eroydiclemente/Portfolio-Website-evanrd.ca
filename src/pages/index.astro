@@ -1,0 +1,112 @@
+---
+import Base from '../layouts/Base.astro';
+
+const repo = 'https://github.com/eroydiclemente/Portfolio-Website-evanrd.ca';
+
+// The text hidden in the character field. It repeats across the whole grid.
+const words =
+  'INTERFACE · API · DATABASE · TYPES · TESTS · COMMIT · REVIEW · MERGE · BUILD · SHIP · ';
+---
+
+<Base
+  title="Evan Roy-DiClemente"
+  description="The software engineering portfolio of Evan Roy-DiClemente. Coming soon."
+>
+  <main>
+    <h1 data-scramble>
+      <span class="accent-type">Evan</span>
+      <span>Roy-DiClemente</span>
+    </h1>
+    <p class="status" data-type-in>Software engineering portfolio, coming soon.</p>
+    <p>
+      I’m building it in the open.{' '}
+      <a href={repo}>Follow the progress on GitHub</a>
+    </p>
+  </main>
+  <div class="field">
+    <canvas data-skyline={words} aria-hidden="true"></canvas>
+  </div>
+</Base>
+
+<script>
+  import { scramble } from '../effects/scramble';
+  import { skyline } from '../effects/skyline';
+  import { typeIn } from '../effects/type-in';
+
+  const title = document.querySelector<HTMLElement>('[data-scramble]');
+  const status = document.querySelector<HTMLElement>('[data-type-in]');
+  const field = document.querySelector<HTMLCanvasElement>('[data-skyline]');
+
+  // One thing moves at a time: the name, then the line, then the skyline.
+  const named = title ? scramble(title, 600) : Promise.resolve();
+  if (status) await typeIn(status, named);
+  if (field) await skyline(field, field.dataset.skyline ?? '');
+</script>
+
+<style>
+  :global(body) {
+    display: flex;
+    flex-direction: column;
+    min-height: 100svh;
+  }
+
+  main {
+    padding: var(--gutter) var(--gutter) 0;
+  }
+
+  h1 {
+    font-family: var(--font-label);
+    font-size: var(--size-title);
+    font-weight: 400;
+    line-height: 1;
+    text-transform: uppercase;
+  }
+
+  h1 span {
+    display: block;
+    white-space: nowrap;
+  }
+
+  /* Redaction draws smaller than Departure Mono, so it gets a boost. */
+  .accent-type {
+    font-family: var(--font-accent);
+    font-size: 1.35em;
+    line-height: 0.8;
+    text-transform: none;
+  }
+
+  .status {
+    margin-top: 32px;
+    font-family: var(--font-label);
+    font-size: var(--size-label);
+    line-height: 1.25;
+  }
+
+  p {
+    margin-top: 12px;
+    font-size: var(--size-body);
+  }
+
+  a {
+    text-underline-offset: 0.2em;
+  }
+
+  a:hover {
+    background: var(--text-on-light);
+    color: var(--light);
+  }
+
+  .field {
+    position: relative;
+    flex: 1;
+    min-height: 308px;
+  }
+
+  canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    font-family: var(--font-label);
+  }
+</style>
